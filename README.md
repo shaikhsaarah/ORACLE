@@ -1,60 +1,136 @@
-# ORACLE — Evidence-first AI interface experiment
+ORACLE
 
-A minimal controlled experiment comparing confidence-first (Group A) and evidence-first (Group B) presentation of the same 15 fictional business decision scenarios.
+The Effect of AI Information Presentation Order on Human Decision-Making
 
-## Research question
-Can evidence-first AI interfaces improve human decision accuracy compared with confidence-first interfaces?
+An A/B experimental study comparing confidence-first and evidence-first AI interfaces.
 
-## Experimental controls
-- Both groups see the same recommendation, confidence value, supporting evidence, conflicting evidence and missing information for each scenario.
-- Only the presentation hierarchy changes: Group A emphasizes the confidence score; Group B emphasizes the evidence.
-- Participants receive a stable group assignment and a randomized scenario order.
-- Responses are Accept, Reject or Defer. No correctness feedback is shown during the study.
-- Confidence values are illustrative stimuli, not calibrated probabilities.
-- Primary outcome: scenario-level decision accuracy (`correct`). Secondary outcomes: unsafe acceptance, incorrect rejection, appropriate deferral and decision time.
+ORACLE is an experimental research project investigating whether the order in which AI recommendations, confidence information and supporting evidence are presented influences human decision-making.
 
-## Scenario dataset
-`src/scenarios.js` is the participant-facing canonical dataset. The private answer key is kept separately in `worker/answer-key.js` and `analysis/answer_key.json`; it is not imported into the browser bundle. The key is balanced: 5 correct recommendations, 5 incorrect recommendations and 5 cases where evidence is insufficient and Defer is correct. The scenarios are fictional and use hypothetical policy rules. Keep the answer-key files out of any public repository; `.gitignore` excludes them by default.
+The project compares two interface conditions and records participant decisions across simulated business scenarios.
 
-## Run locally
-Requires Node.js 20+ and npm.
+Live Project
 
-```bash
-npm install
-npm run dev
-```
+- Live application: https://oracle-study.pages.dev
+- Backend health check: https://oracle-study-api.shaikhsaarah2786.workers.dev/api/health
+- Full research report: "FINAL_RESEARCH_REPORT.md" (FINAL_RESEARCH_REPORT.md)
 
-Build check:
+Research Question
 
-```bash
-npm run build
-```
+Does presenting evidence before AI confidence information improve human decision accuracy compared with presenting confidence information first?
 
-## Assignment / Flagsmith
-The client uses a stable pseudonymous participant ID as the Flagsmith identity. Install `@flagsmith/flagsmith` 12.4.0 or newer. Create a Flagsmith experiment feature named `oracle_variant` with control value `A` and one keyed multivariate variation `B`, each receiving 50% of the rollout. The app initializes the SDK with `enableEvents: true`, identifies the participant using the same pseudonymous participant ID used by the study API, and calls `getExperimentFlag('oracle_variant')` immediately before the first scenario is shown; this records the exposure. The returned `value` determines Group A or B. At completion, the app sends one participant-level numeric event: `decision_correct` with the total number correct (0–15). Configure its Flagsmith metric with **Mean** aggregation and direction **up**; the resulting mean score is directly proportional to participant-level accuracy because everyone completes 15 scenarios. It also sends participant-level numeric values for `decision_submitted`, `unsafe_acceptance`, `incorrect_rejection`, `appropriate_deferral` and `decision_time_ms`. Events are flushed at completion and best-effort on page exit. The D1 dataset remains the source for full scenario-level and participant-level statistical analysis. Flagsmith numeric metrics are instrumentation/experiment-dashboard summaries; the raw D1 export and analysis script are authoritative for the primary research result.
+Experimental Conditions
 
-Configure a connected Flagsmith warehouse before creating/running the experiment. Create a primary **Mean** metric named `decision_correct` with event `decision_correct`; optionally create Mean metrics for the secondary events. Keep the event names exactly case-sensitive. Set the client environment key as `VITE_FLAGSMITH_ENVIRONMENT_ID`. If no environment key is supplied, the app uses a local 50/50 fallback for interface QA only; this does not create Flagsmith exposures or experiment results. If an environment key is supplied but the experiment flag is missing or not returning A/B, the app blocks the session rather than silently using a fallback. Flagsmith setup is not complete until the environment, feature, 50/50 experiment, metric(s), connected warehouse and running experiment are verified in the user's account.
+Group| Interface| Description
+A| Confidence-first| Presents the AI recommendation and confidence information before the evidence sections.
+B| Evidence-first| Presents supporting evidence, conflicting evidence and missing information before confidence information.
 
-## Data collection
-The browser stores a local copy of the participant's responses and offers a CSV export on completion. For multi-participant collection, deploy the Worker API and D1 database:
+Participants evaluated 15 fictional business decision scenarios and selected one of three responses:
 
-1. From the `worker` directory, run `npx wrangler d1 create oracle-study` and copy the returned database ID.
-2. Put that ID in `worker/wrangler.toml`.
-3. From the `worker` directory, apply the schema with `npx wrangler d1 execute oracle-study --remote --file=schema.sql`.
-4. Set `ADMIN_TOKEN` using `npx wrangler secret put ADMIN_TOKEN` from the `worker` directory.
-5. Set `ALLOWED_ORIGIN` in `worker/wrangler.toml` to the deployed frontend origin.
-6. Deploy the Worker with `npx wrangler deploy` from the `worker` directory.
-7. Set `VITE_API_BASE_URL` to the deployed Worker origin and rebuild/redeploy the frontend.
-8. Verify `/api/health`, submit a test session, complete all 15 scenarios, and verify authorized CSV export before recruiting participants.
+- Accept
+- Reject
+- Defer
 
-The API rejects responses without an existing session and rejects participant group mismatches. It computes correctness server-side; the browser never receives the answer key or per-scenario correctness. The completion endpoint returns an aggregate score only after all 15 unique responses are present, so no correctness feedback is exposed during the study. The export endpoint returns CSV and requires the admin token in an Authorization: Bearer header. Do not put the admin token in frontend code.
+The scenario set included correct, incorrect and uncertain AI recommendations.
 
-## Important validation caveats
-- This project has not been deployed or tested with a live Flagsmith environment or remote D1 database merely by being generated. Flagsmith experiment exposures and conversion events are supported in code but cannot be verified until the project, feature, experiment, metric(s) and warehouse are configured in the account.
-- A local browser fallback is not a substitute for a centralized participant dataset. Do not recruit the main sample until remote persistence is verified.
-- The current browser-only fallback can export raw responses from the device on which the participant completed the study. The analysis script scores these using the private answer key. Keep exports securely and do not clear browser data before exporting.
-- The study is not evidence of a causal effect until a pre-specified sample of participants completes it and the data are analyzed. Do not claim a result before that. A tiny pilot is for checking usability and data quality, not proving the hypothesis.
-- Obtain any institutional/hackathon ethics approval required for human-participant research. The UI requests voluntary consent and does not ask for names or contact details.
+Preliminary Research Findings
 
-## Analysis outline
-Aggregate by participant first. Each participant's accuracy is the number correct divided by 15. Compare participant-level accuracy between A and B with a difference in means and a confidence interval; use a suitable two-sample test or randomization/permutation test. Report group sizes, missing/incomplete sessions, effect size and uncertainty. Analyze secondary outcomes separately and avoid treating individual scenario responses as independent participants.
+The analysis includes 41 completed sessions and 615 decisions.
+
+Outcome| Confidence-first| Evidence-first
+Decision accuracy| 36.30%| 29.57%
+Unsafe acceptance| 40.37%| 48.99%
+Incorrect rejection| 7.41%| 8.99%
+Appropriate deferral| 7.78%| 2.90%
+Median decision time| 886 ms| 1,011 ms
+
+Key observation: The confidence-first group recorded higher decision accuracy in this preliminary sample. The original hypothesis that evidence-first presentation would improve accuracy was not supported.
+
+These findings are descriptive and do not establish statistical significance or prove that either interface is universally superior.
+
+For methodology, definitions, limitations and detailed results, see the "Final Research Report" (FINAL_RESEARCH_REPORT.md).
+
+Technology Stack
+
+Technology| Purpose
+React| Frontend interface
+Vite| Development and build tooling
+Flagsmith| Feature flags and A/B interface variations
+Cloudflare Workers| Backend API
+Cloudflare D1| Research data storage
+JavaScript| Application logic
+Git and GitHub| Version control and source code management
+
+System Architecture
+
+1. Participants access the live ORACLE application.
+2. Flagsmith delivers the assigned interface variation.
+3. Participants evaluate the scenarios and submit decisions.
+4. The frontend sends response data to the backend API.
+5. Cloudflare Workers process the requests.
+6. Cloudflare D1 stores session and response records.
+7. The researcher exports the collected data for analysis.
+
+Repository Structure
+
+ORACLE/
+├── analysis/
+│   └── analyze.py
+├── scripts/
+├── src/
+│   ├── main.jsx
+│   ├── scenarios.js
+│   └── style.css
+├── worker/
+│   ├── index.js
+│   ├── schema.sql
+│   └── wrangler.toml
+├── FINAL_RESEARCH_REPORT.md
+├── README.md
+├── RESEARCH_PROTOCOL.md
+├── DATASET_AUDIT.md
+├── DEPLOYMENT_CHECKLIST.md
+├── package.json
+└── vite.config.js
+
+Research Integrity and Limitations
+
+ORACLE is an exploratory experiment. Its findings should be interpreted with caution because:
+
+- The completed sample contains 41 sessions.
+- The two experimental groups have unequal sample sizes.
+- Two researcher test sessions are included.
+- The scenarios are fictional rather than real-world business decisions.
+- Recorded decision time may include inactivity.
+- Statistical significance has not been established.
+- The experiment does not directly measure trust or cognitive load.
+
+The project reports the observed findings without changing the original hypothesis to match the results.
+
+Reproducibility and Data Handling
+
+The source code and research documentation are available in this public repository.
+
+Private response exports, administrative credentials and the private scenario answer key are excluded from the public repository.
+
+Researchers wishing to reproduce the experiment should configure their own Flagsmith environment and Cloudflare resources, and should use their own credentials.
+
+Future Research
+
+Potential extensions include:
+
+- Larger and more balanced participant samples.
+- More realistic business decision scenarios.
+- Direct measurement of evidence inspection and user understanding.
+- Additional measures of trust and cognitive load.
+- Statistical analysis with a larger dataset.
+- Replication across different AI-assisted decision contexts.
+
+Project Links
+
+- Application: https://oracle-study.pages.dev
+- Source code: https://github.com/shaikhsaarah/ORACLE
+- Research report: "FINAL_RESEARCH_REPORT.md" (FINAL_RESEARCH_REPORT.md)
+
+---
+
+ORACLE — Evaluating how AI interfaces influence human decisions
