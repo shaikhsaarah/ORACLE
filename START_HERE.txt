@@ -1,0 +1,28 @@
+ORACLE — START HERE (Windows 10/11)
+
+IMPORTANT: Do NOT double-click index.html. It is a Vite/React project entry point,
+not a standalone HTML website. Opening it directly will show a blank page or an error.
+
+1. Extract the entire ZIP using Windows: right-click the ZIP > Extract All.
+2. Open the extracted oracle-project folder.
+3. Install Node.js LTS if it is not already installed: https://nodejs.org/
+4. Double-click START_ORACLE.bat.
+5. The first run installs dependencies and needs an internet connection.
+6. Wait for Vite to say the local server is ready. Your browser should open at
+   http://localhost:5173
+7. Keep the black Command Prompt window open while using ORACLE.
+8. To stop the app, click the Command Prompt window and press Ctrl+C.
+
+If the browser does not open automatically, copy http://localhost:5173 into Chrome.
+If npm install fails, check internet access and run START_ORACLE.bat again.
+
+RESEARCH WARNING:
+This archive contains the original between-subjects A/B version. Each participant
+is assigned to A OR B, not both. It is a technical preview, not the revised
+within-subject design discussed later. Do not recruit participants or claim that
+production deployment is verified using this archive.
+
+Automated data and Worker API tests pass. A Vite production build has NOT been
+verified in the build environment because dependencies could not be installed
+there. Live Flagsmith, Cloudflare D1, hosting, and end-to-end deployment have
+not been verified.

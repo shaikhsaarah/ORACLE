@@ -1,0 +1,20 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+worker/answer-key.js
+analysis/answer_key.json
+__pycache__/
+*.pyc
+
+# Local credentials and Cloudflare state
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# Research participant data
+*.csv
+
+# Local logs
+*.log

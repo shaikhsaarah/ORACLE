@@ -1,0 +1,12 @@
+name = "oracle-study-api"
+main = "index.js"
+compatibility_date = "2026-11-25"
+
+[[d1_databases]]
+binding = "ORACLE_DB"
+database_name = "oracle-study-db"
+database_id = "f78d709c-a743-4b4f-b5e6-e29f1e9b87e0"
+
+[vars]
+ALLOWED_ORIGIN = "https://oracle-study.pages.dev"
+# Set ADMIN_TOKEN as a secret with: npx wrangler secret put ADMIN_TOKEN
